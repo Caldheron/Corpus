@@ -14,8 +14,8 @@ export const DEFAUT = { tempo: 3, miseEnPlace: 20, demo: 90, repos: 60 };
 export const lieuxDefaut = () => {
   const ch = () => ({ halteres: [], kettlebell: [], barre: [] });
   return [
-    { nom: 'Maison', equipement: ['halteres', 'barre', 'tractions', 'corde', 'velo', 'rameur'], charges: ch() },
-    { nom: 'Salle', equipement: ['halteres', 'barre', 'tractions', 'banc', 'kettlebell', 'velo', 'rameur', 'tapis', 'machines'], charges: ch() },
-    { nom: 'Vacances', equipement: ['corde', 'elastiques'], charges: ch() }
+    { id: 'lieu-maison', mod: 0, nom: 'Maison', equipement: ['halteres', 'barre', 'tractions', 'corde', 'velo', 'rameur'], charges: ch() },
+    { id: 'lieu-salle', mod: 0, nom: 'Salle', equipement: ['halteres', 'barre', 'tractions', 'banc', 'kettlebell', 'velo', 'rameur', 'tapis', 'machines'], charges: ch() },
+    { id: 'lieu-vacances', mod: 0, nom: 'Vacances', equipement: ['corde', 'elastiques'], charges: ch() }
   ];
 };

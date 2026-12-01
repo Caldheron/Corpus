@@ -18,7 +18,7 @@
       {:else if s.k === 'plan'}<PlanSheet id={s.id} />
       {:else if s.k === 'exo'}<ExoSheet t={s.t} u={s.u} />
       {:else if s.k === 'ajout'}<AjoutSheet t={s.t} remplace={s.remplace} />
-      {:else if s.k === 'creer'}<CreerSheet />
+      {:else if s.k === 'creer'}<CreerSheet id={s.id} />
       {:else if s.k === 'exolib'}<LibSheet id={s.id} />
       {:else if s.k === 'fin'}<FinSheet t={s.t} />
       {:else if s.k === 'record'}<RecordSheet r={s.r} />

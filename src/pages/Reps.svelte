@@ -34,7 +34,7 @@
       {@const x = exoById(S, it.exoId)}
       {#if x}
         <div class="ex" class:ok={it.fait}>
-          <button class="dot" onclick={() => cocher(ui.typ, it.uid)} aria-label="Fait : {x.nom}">{it.fait ? '✓' : ''}</button>
+          <button class="dot" onclick={() => cocher(ui.typ, it.uid)} aria-label="Fait : {x.nom}">{#if it.fait}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{/if}</button>
           <div class="n" role="button" tabindex="0" onclick={() => openSheet('exo', { t: ui.typ, u: it.uid })} onkeydown={e => e.key === 'Enter' && openSheet('exo', { t: ui.typ, u: it.uid })}>{x.nom}<small>{detail(x, it, lieu)}</small></div>
           <button onclick={() => { ui.chrono = { t: ui.typ, u: it.uid }; }}>Démarrer</button>
           <button class="ghost" onclick={() => retirer(ui.typ, it.uid)} aria-label="Retirer {x.nom}">✕</button>

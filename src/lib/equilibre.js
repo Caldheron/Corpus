@@ -42,9 +42,9 @@ export function metrics(S, now = new Date()) {
   for (let i = 7; i >= 1; i--) { const d = addDays(jour, -i), l = repas.filter(x => x.d === d && x.kcal), k = l.length ? sum(l.map(x => x.kcal)) : null; kcalJours.push({ d, v: k }); }
   const kcalOk = kcalJours.filter(x => x.v != null).map(x => x.v);
   const kcalJour = sum(repas.filter(x => x.d === jour).map(x => x.kcal || 0));
-  // Sport et détente : 7 jours, aujourd'hui compris
+  // Fitness (temps total des séances : exercices, étirements, méditation) et détente (étirements, méditation seuls) : 7 jours, aujourd'hui compris
   const seances = live(S.seances), sportJours = [];
-  for (let i = 6; i >= 0; i--) { const d = addDays(jour, -i); sportJours.push({ d, v: sum(seances.filter(s => s.date === d && s.type === 'f').map(s => s.dureeReelleS / 60)) }); }
+  for (let i = 6; i >= 0; i--) { const d = addDays(jour, -i); sportJours.push({ d, v: sum(seances.filter(s => s.date === d).map(s => s.dureeReelleS / 60)) }); }
   const sportTotal = sum(sportJours.map(x => x.v)), debut7 = addDays(jour, -6);
   const detente = sum(seances.filter(s => s.type !== 'f' && s.date >= debut7).map(s => s.dureeReelleS / 60));
   const avgSleep = avg(nuits), avgKcal = avg(kcalOk);

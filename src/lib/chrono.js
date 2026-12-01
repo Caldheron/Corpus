@@ -17,9 +17,11 @@ export function buildSteps(exo, e, reg) {
     return [{ nom, sous: '', s: tot }];
   }
   const rep = e.repos ?? reg.repos;
+  // Exercice à poids : la charge de la ligne en cours est annoncée à chaque série (deux lignes du même exercice peuvent avoir des charges différentes)
+  const kg = exo.chargeAvec && e.charge != null ? String(e.charge).replace('.', ',') + ' kg' : '';
   for (let k = 1; k <= e.series; k++) {
-    if (exo.mode === 'chrono') steps.push({ nom, sous: `Série ${k} sur ${e.series}`, s: e.secondes });
-    else steps.push({ nom, sous: `Série ${k} sur ${e.series} · ${e.reps} répétitions, à ton rythme`, manuel: true });
+    if (exo.mode === 'chrono') steps.push({ nom, sous: `Série ${k} sur ${e.series}${kg ? ' · ' + kg : ''}`, s: e.secondes });
+    else steps.push({ nom, sous: `Série ${k} sur ${e.series} · ${e.reps} répétitions${kg ? ', ' + kg : ''}, à ton rythme`, manuel: true });
     if (k < e.series && rep > 0) steps.push({ nom: 'Repos', sous: nom, s: rep });
   }
   return steps;

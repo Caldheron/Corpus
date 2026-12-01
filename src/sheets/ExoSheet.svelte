@@ -1,6 +1,6 @@
 <script>
-  import { S, trouver, pas, setNiveau, openSheet, closeSheet, dureeItem } from '../app.svelte.js';
-  import { exoById, lieuDe, chargeActive, chargesDe, niveauConseille, estNouveau, formeDuJour } from '../lib/calc.js';
+  import { S, trouver, pas, setNiveau, openSheet, closeSheet, dureeItem, demoCompte } from '../app.svelte.js';
+  import { exoById, lieuDe, chargeActive, chargesDe, niveauConseille, formeDuJour } from '../lib/calc.js';
   import { fs, fmtMin, today } from '../lib/util.js';
   let { t, u } = $props();
   const i = $derived(trouver(t, u)), x = $derived(i && exoById(S, i.exoId));
@@ -23,7 +23,7 @@
     <label class="f">Niveau (conseillé pour ta forme : {conseille + 1})</label>
     {#each x.niveaux as v, n}
       <div class="ex" class:sel={n === i.niveau} role="button" tabindex="0" onclick={() => setNiveau(t, u, n)} onkeydown={e => e.key === 'Enter' && setNiveau(t, u, n)}>
-        <span class="dot">{n === i.niveau ? '✓' : ''}</span><div class="n">{n + 1}. {v}<small>{n === conseille ? 'conseillé pour ta forme' : ''}</small></div>
+        <span class="dot">{#if n === i.niveau}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{/if}</span><div class="n">{n + 1}. {v}<small>{n === conseille ? 'conseillé pour ta forme' : ''}</small></div>
       </div>
     {/each}
   {/if}
@@ -32,7 +32,7 @@
   {/each}
   {#if x.chargeAvec && chargeActive(x, lieu) && !chargesDe(lieu, x.chargeAvec).length}<div class="sub">Aucune charge définie pour ce lieu : réglage libre. Ajoute tes charges dans Réglages.</div>{/if}
   <div class="row"><span class="sub">Durée estimée</span><span class="big">{fs(dureeItem(i))}</span></div>
-  {#if estNouveau(S, i.exoId) && x.mode !== 'fixe'}<div class="sub">Exercice nouveau : {fs(S.reglages.demo)} de démonstration incluses.</div>{/if}
+  {#if demoCompte(i) && x.mode !== 'fixe'}<div class="sub">Exercice nouveau : {fs(S.reglages.demo)} de démonstration incluses.</div>{/if}
   {#if x.description}<p class="desc" style="margin:8px 0">{x.description}</p>{/if}
   <button class="w" onclick={() => openSheet('ajout', { t, remplace: u })}>Remplacer cet exercice</button>
   <button class="pri w" style="margin-top:8px" onclick={closeSheet}>Terminé</button>

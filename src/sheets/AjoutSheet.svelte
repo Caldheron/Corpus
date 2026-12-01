@@ -7,15 +7,15 @@
   let q = $state('');
   const lieu = $derived(lieuDe(S, S.lieuActif));
   const ref = $derived(remplace ? exoById(S, trouver(t, remplace)?.exoId) : null);
-  const presents = $derived(new Set(itemsDe(t).map(i => i.exoId)));
-  const cands = $derived(allEx(S).filter(e => typeDe(e) === t && !manque(e, lieu).length && !presents.has(e.id) && (!q.trim() || e.nom.toLowerCase().includes(q.trim().toLowerCase()))));
+  const nb = $derived(itemsDe(t).reduce((m, i) => { m[i.exoId] = (m[i.exoId] || 0) + 1; return m; }, {}));
+  const cands = $derived(allEx(S).filter(e => typeDe(e) === t && !manque(e, lieu).length && !(ref && e.id === ref.id) && (!q.trim() || e.nom.toLowerCase().includes(q.trim().toLowerCase()))));
   const groupes = $derived.by(() => {
     if (!ref) return [['', cands]];
     const meme = cands.filter(e => ref.famille && e.famille === ref.famille), reste = cands.filter(e => !meme.includes(e));
     const proche = reste.filter(e => e.muscles.some(m => ref.muscles.includes(m))), autres = reste.filter(e => !proche.includes(e));
     return [['Variantes du même exercice', meme], ['Exercices proches', proche], ['Autres exercices', autres]].filter(g => g[1].length);
   });
-  const info = e => { const i = defaultInst(S, e, lieu, formeDuJour(S, today())); return [detail(e, i, lieu), fs(dureeS(e, i, S.reglages, estNouveau(S, e.id)))]; };
+  const info = e => { const i = defaultInst(S, e, lieu, formeDuJour(S, today())); return [detail(e, i, lieu) + (nb[e.id] ? ' · déjà ' + nb[e.id] + ' fois dans la séance' : ''), fs(dureeS(e, i, S.reglages, estNouveau(S, e.id) && !nb[e.id]))]; };
   const choisir = e => { ajouter(t, e.id, remplace); closeSheet(); };
 </script>
 <h2>{ref ? 'Remplacer : ' + ref.nom : 'Ajouter à la séance'}</h2>

@@ -39,7 +39,7 @@ export function defaultInst(S, exo, lieu, forme = 1) {
   const e = (S.etat || {})[exo.id] || {};
   const i = {
     series: e.series ?? exo.series ?? 3, reps: e.reps ?? exo.reps, secondes: e.secondes ?? exo.secondes, minutes: e.minutes ?? exo.minutes,
-    repos: e.repos ?? S.reglages.repos, charge: null,
+    repos: e.repos ?? exo.repos ?? S.reglages.repos, charge: null,
     niveau: Math.min(e.niveau ?? niveauConseille(exo, forme), exo.niveaux.length - 1), man: e.niveau != null
   };
   if (chargeActive(exo, lieu)) {

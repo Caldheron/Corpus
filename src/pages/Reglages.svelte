@@ -3,13 +3,14 @@
   import { catalogue, equipNom, detail, lieuDe } from '../lib/calc.js';
   import { ETATS, REGLES } from '../lib/equilibre.js';
   import { status } from '../lib/sync.js';
-  import { commitMeta } from '../app.svelte.js';
+  import { commitMeta, synchroniser } from '../app.svelte.js';
   import { TYPES, CHARGE_EQUIP } from '../lib/data.js';
   import { fs } from '../lib/util.js';
   import { APP_VERSION } from '../lib/version.js';
   import { verifier } from '../pwa.js';
   const CFG = { tempo: ['Temps par répétition (s)', 1, 1, 8], miseEnPlace: ['Mise en place par série (s)', 5, 0, 60], demo: ['Démo d’un nouvel exercice (s)', 15, 0, 300], repos: ['Repos par défaut (s)', 15, 0, 180] };
   const sy = $derived(status(S, ui.meta));
+  const derniere = $derived(ui.meta.lastSyncAt ? new Date(ui.meta.lastSyncAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
   const exemple = $derived(3 * (10 * S.reglages.tempo + S.reglages.miseEnPlace) + 2 * S.reglages.repos);
   const l = $derived(lieuEdite());
   let fichier, w = $state({});
@@ -70,9 +71,13 @@
     <div class="card row"><span>Style</span><span class="pill o">Baroque</span></div>
     <div class="sep">✦ Synchronisation Céleste ✦</div>
     <div class="row"><span class="sub">État</span><span>{sy.text}</span></div>
+    {#if sy.detail}<div class="erreur" style="margin:4px 0">{sy.detail}</div>{/if}
+    {#if derniere}<div class="row"><span class="sub">Dernière synchro</span><span class="sub">{derniere}</span></div>{/if}
     <label class="f" for="su">Adresse de Céleste</label><input id="su" type="text" placeholder="https://….ts.net" bind:value={ui.meta.url} onchange={commitMeta} />
     <label class="f" for="sk">Clé de synchro</label><input id="sk" type="password" autocomplete="off" bind:value={ui.meta.key} onchange={commitMeta} />
-    <div class="row2" style="margin-top:8px"><button class="pri" onclick={() => { commitMeta(); toast('Réglages enregistrés'); }}>Enregistrer</button><button onclick={() => toast('La synchro arrive avec le mode Corpus de Céleste')}>Synchroniser</button></div>
+    <div class="row2" style="margin-top:8px"><button class="pri" onclick={() => { commitMeta(); toast('Réglages enregistrés'); }}>Enregistrer</button><button disabled={ui.syncing} onclick={() => { commitMeta(); synchroniser({ manuel: true }); }}>{ui.syncing ? 'En cours…' : 'Synchroniser'}</button></div>
+    {#each (ui.meta.conflicts || []).slice(-3) as c}<div class="sub" style="margin-top:4px">Conflit : {c.title} · version {c.kept === 'celeste' ? 'de Céleste' : 'du téléphone'} gardée</div>{/each}
+    {#if (ui.meta.conflicts || []).length}<button class="ghost" onclick={() => { ui.meta.conflicts = []; commitMeta(); }}>Effacer les conflits</button>{/if}
     <div class="sep">✦ Données ✦</div>
     <div class="row2"><button onclick={exporter}>Exporter</button><button onclick={() => fichier.click()}>Importer</button></div>
     <input class="fi" type="file" accept=".json,application/json" bind:this={fichier} onchange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) openSheet('import', { f }); }} />

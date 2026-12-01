@@ -5,6 +5,8 @@
   import { CV } from '../ui/cv.js';
   import Icon from '../ui/Icon.svelte';
   import Jauge from '../ui/Jauge.svelte';
+  import { status } from '../lib/sync.js';
+  const sy = $derived(status(S, ui.meta));
   const M = $derived.by(() => { ui.tick; return metrics(S, new Date()); });
   const aujourdhui = $derived(live(S.repas).filter(r => r.d === M.jour));
   const plans = $derived(live(S.plans));
@@ -43,5 +45,6 @@
     <div class="row dayh"><h2>{labelJour(j.d)}</h2><span class="sub">{nf(sum(j.l.map(x => x.kcal || 0)))} kcal</span></div>
     {#each j.l as m}{@render carte(m)}{/each}
   {:else}<div class="sub">Aucun repas des derniers jours.</div>{/each}
+  {#if sy.photos}<div class="sub" style="margin-top:8px">{sy.photos} photo{sy.photos > 1 ? 's' : ''} en attente d’envoi à Céleste.</div>{/if}
   <div class="note">Touche un repas pour le modifier, voir sa photo ou ajuster l’estimation. Les photos sont effacées après 30 jours.</div>
 </section>
