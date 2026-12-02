@@ -1,10 +1,11 @@
 <script>
   // Création (ou modification) d'un exercice personnalisé : même formulaire pour Fitness, Étirements et Méditation.
+  import { untrack } from 'svelte';
   import { S, ui, creerExo, modifierExo, closeSheet, toast } from '../app.svelte.js';
   import { TYPES, typeDe } from '../lib/data.js';
   import { exoById, catalogue } from '../lib/calc.js';
   let { id = null } = $props();
-  const exo = id ? exoById(S, id) : null;
+  const exo = untrack(() => id ? exoById(S, id) : null);   // la feuille est recréée à chaque ouverture : l'exercice est lu une seule fois
   const type = exo ? typeDe(exo) : ui.lt;
   const BLOCS = { f: [['corps', 'Corps'], ['echauffement', 'Échauffement'], ['cardio', 'Cardio']], e: [['etirements', 'Étirements']], m: [['meditation', 'Méditation']] }[type];
   const MODES = [['reps', 'Répétitions'], ['chrono', 'Chronométré'], ['fixe', 'Durée fixe']];
@@ -39,7 +40,7 @@
   <label class="f" for="xch">Charge</label>
   <select id="xch" bind:value={chargeAvec}><option value="">Sans charge</option><option value="halteres">Haltères</option><option value="kettlebell">Kettlebell</option><option value="barre">Barre et disques</option></select>
 {/if}
-<label class="f">Matériel nécessaire</label>
+<div class="f">Matériel nécessaire</div>
 {#each catalogue(S) as m}<label class="chk"><input type="checkbox" checked={materiel.includes(m.id)} onchange={() => bascule(m.id)} /> {m.nom}</label>{/each}
 <label class="f" for="xd">Description (facultative)</label><textarea id="xd" rows="3" bind:value={description}></textarea>
 <button class="pri w" style="margin-top:10px" onclick={ok}>{exo ? 'Enregistrer' : 'Ajouter à la bibliothèque'}</button>
